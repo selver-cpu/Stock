@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Stock Manager{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007AFF;
+            --secondary-color: #34C759;
+            --danger-color: #FF3B30;
+            --warning-color: #FF9500;
+            --light-gray: #f5f5f7;
+            --border-color: #e5e5e7;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+        }
+
+        .mobile-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--border-color);
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .user-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .user-info h5 {
+            margin: 0;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-info p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .nav-section {
+            padding: 20px 0;
+        }
+
+        .nav-title {
+            padding: 0 20px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: background-color 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .nav-item:hover {
+            background-color: #f0f0f2;
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-item i {
+            width: 20px;
+            margin-right: 12px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .header-btn {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .header-btn:hover {
+            background: #f8f9fa;
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .header-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .header-btn.primary {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .header-btn.primary:hover {
+            background: #0056CC;
+        }
+
+        .header-btn.success {
+            background: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        .header-btn.success:hover {
+            background: #2DA54A;
+        }
+
+        .header-btn.danger {
+            background: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+        .header-btn.danger:hover {
+            background: #D93225;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .card {
+            background: white;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .stat-primary .stat-number {
+            color: var(--primary-color);
+        }
+
+        .stat-warning .stat-number {
+            color: var(--warning-color);
+        }
+
+        .stat-danger .stat-number {
+            color: var(--danger-color);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #0056CC;
+        }
+
+        .btn-success {
+            background: var(--secondary-color);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 122, 255, 0.25);
+        }
+
+        .alert {
+            border: none;
+            border-radius: 12px;
+            padding: 15px 20px;
+        }
+
+        .alert-success {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .alert-danger {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .table {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table thead {
+            background: #f8f9fa;
+        }
+
+        .list-group-item {
+            border: none;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: white;
+            border: 1px solid var(--border-color);
+        }
+
+        .logout-btn {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin: 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="user-section">
+                <div class="user-avatar">A</div>
+                <div class="user-info">
+                    <h5>{{ session.full_name or 'Administrator' }}</h5>
+                    <p>{{ session.role|title or 'Admin' }}</p>
+                </div>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-title">Navigimi</div>
+                <a href="{{ url_for('index') }}" class="nav-item {{ 'active' if request.endpoint == 'index' }}">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </a>
+                <a href="{{ url_for('categories') }}" class="nav-item {{ 'active' if request.endpoint == 'categories' }}">
+                    <i class="fas fa-folder"></i>
+                    Kategoritë
+                </a>
+                <a href="{{ url_for('orders') }}" class="nav-item {{ 'active' if request.endpoint == 'orders' }}">
+                    <i class="fas fa-shopping-cart"></i>
+                    Porosi
+                </a>
+                <a href="{{ url_for('history') }}" class="nav-item {{ 'active' if request.endpoint == 'history' }}">
+                    <i class="fas fa-history"></i>
+                    Historiku
+                </a>
+                <a href="{{ url_for('reports') }}" class="nav-item {{ 'active' if request.endpoint == 'reports' }}">
+                    <i class="fas fa-chart-bar"></i>
+                    Raporte
+                </a>
+                <a href="{{ url_for('materials_list') }}" class="nav-item {{ 'active' if request.endpoint == 'materials_list' }}">
+                    <i class="fas fa-box"></i> Materialet
+                </a>
+                <a href="{{ url_for('scan') }}" class="nav-item {{ 'active' if request.endpoint == 'scan' }}">
+                    <i class="fas fa-keyboard"></i> Skano Manual
+                </a>
+                <a href="{{ url_for('scan_camera') }}" class="nav-item {{ 'active' if request.endpoint == 'scan_camera' }}">
+                    <i class="fas fa-camera"></i> Skano me Kamerë
+                </a>
+                <a href="{{ url_for('quick_scan') }}" class="nav-item {{ 'active' if request.endpoint == 'quick_scan' }}">
+                    <i class="fas fa-bolt"></i> Skanim i Shpejtë
+                </a>
+                
+                <div class="nav-title mt-4">Administrim</div>
+                <a href="{{ url_for('users') }}" class="nav-item {{ 'active' if request.endpoint == 'users' }}">
+                    <i class="fas fa-users"></i>
+                    Përdoruesit
+                </a>
+                <a href="{{ url_for('permissions') }}" class="nav-item {{ 'active' if request.endpoint == 'permissions' }}">
+                    <i class="fas fa-shield-alt"></i>
+                    Lejet
+                </a>
+                <a href="{{ url_for('settings') }}" class="nav-item {{ 'active' if request.endpoint == 'settings' }}">
+                    <i class="fas fa-cog"></i>
+                    Cilësimet
+                </a>
+                </nav>
+
+            <button class="logout-btn" onclick="window.location.href='{{ url_for('logout') }}'">
+                <i class="fas fa-sign-out-alt"></i> Dil
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-actions">
+                    <button class="header-btn" onclick="location.reload()">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                    <button class="header-btn" onclick="adjustQuantity(-1)">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <button class="header-btn" onclick="adjustQuantity(1)">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button class="header-btn success" onclick="saveAction()">
+                        <i class="fas fa-check"></i>
+                    </button>
+                    <button class="header-btn danger" onclick="closeAction()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <h1 class="header-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                <div class="header-actions">
+                    <span class="text-muted" id="current-time">{{ now.strftime('%H:%M') }}</span>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script>
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            document.querySelectorAll('.text-muted').forEach(el => {
+                if (el.textContent.includes(':')) {
+                    el.textContent = now.toLocaleTimeString('sq-AL', { hour: '2-digit', minute: '2-digit' });
+                }
+            });
+        }
+        
+        setInterval(updateTime, 60000);
+        
+        // Auto-focus barcode input
+        document.addEventListener('DOMContentLoaded', function() {
+            const barcodeInput = document.getElementById('barcode');
+            if (barcodeInput) {
+                barcodeInput.focus();
+            }
+        });
+        
+        // Header button functions
+        function adjustQuantity(delta) {
+            const quantityInput = document.getElementById('quantity');
+            if (quantityInput) {
+                const currentValue = parseInt(quantityInput.value) || 0;
+                const newValue = Math.max(1, currentValue + delta);
+                quantityInput.value = newValue;
+            }
+        }
+        
+        function saveAction() {
+            const form = document.querySelector('form');
+            if (form) {
+                form.submit();
+            } else {
+                // Fallback for pages without forms
+                console.log('Save action triggered');
+            }
+        }
+        
+        function closeAction() {
+            if (confirm('A jeni i sigurt që doni të mbyllni këtë veprim?')) {
+                // Go back to previous page or dashboard
+                window.history.back();
+            }
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 's':
+                        e.preventDefault();
+                        saveAction();
+                        break;
+                    case 'r':
+                        e.preventDefault();
+                        location.reload();
+                        break;
+                    case 'w':
+                        e.preventDefault();
+                        closeAction();
+                        break;
+                }
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

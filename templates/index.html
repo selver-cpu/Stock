@@ -1,0 +1,146 @@
+This site can’t be reached
+localhost refused to connect.
+Try:
+
+Checking the connection
+Checking the proxy and the firewall
+ERR_CONNECTION_REFUSED{% extends "base.html" %}
+
+{% block title %}Dashboard - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Statistics Cards -->
+    <div class="col-md-4">
+        <div class="stat-card stat-primary">
+            <div class="stat-number">{{ total_materials }}</div>
+            <div class="stat-label">Materialet totale</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-warning">
+            <div class="stat-number">{{ low_stock }}</div>
+            <div class="stat-label">Stok i ulët</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-danger">
+            <div class="stat-number">{{ out_stock }}</div>
+            <div class="stat-label">Mbaruar</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Quick Actions -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Veprimet e Shpejta</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('scan') }}" class="btn btn-primary">
+                        <i class="fas fa-barcode"></i> Skano Material
+                    </a>
+                    <a href="{{ url_for('add_material') }}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Shto Material
+                    </a>
+                    <a href="{{ url_for('orders') }}" class="btn btn-warning">
+                        <i class="fas fa-shopping-cart"></i> Shiko Porositë
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Materials Needing Order -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Porositë e Nevojshme</h5>
+            </div>
+            <div class="card-body">
+                {% if needed_materials %}
+                    <div class="list-group">
+                        {% for material in needed_materials %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ material.name }}</h6>
+                                        <small class="text-muted">
+                                            Aktuale: {{ material.quantity }} | Min: {{ material.min_quantity }}
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-warning">
+                                        {{ material.min_quantity - material.quantity }} {{ material.unit }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button class="btn btn-primary mt-3" onclick="generateOrder()">
+                        <i class="fas fa-download"></i> Gjenero Listë Porosie
+                    </button>
+                {% else %}
+                    <p class="text-muted text-center">Nuk ka materiale për porositë</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Recent Activity -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Aktiviteti i Fundit</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_activity %}
+                    <div class="list-group">
+                        {% for activity in recent_activity %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ activity.name }}</h6>
+                                        <small class="text-muted">
+                                            Përdorur: {{ activity.quantity_used }} copë nga {{ activity.full_name }}
+                                        </small>
+                                    </div>
+                                    <small class="text-muted">
+                                        {{ activity.timestamp }}
+                                    </small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Nuk ka aktivitet të regjistruar</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function generateOrder() {
+    fetch('/api/generate_order')
+        .then(response => response.json())
+        .then(data => {
+            if (data.filename) {
+                alert('Lista e porosisë u ruajt në: ' + data.filename);
+            } else {
+                alert(data.message || 'Gabim gjatë gjenerimit të listës');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gabim gjatë gjenerimit të listës');
+        });
+}
+</script>
+{% endblock %}

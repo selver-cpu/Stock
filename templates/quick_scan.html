@@ -1,0 +1,675 @@
+{% extends "base.html" %}
+
+{% block title %}Skanim për Përdorim - Stock Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quick-scan-container {
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .quick-scan-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .quick-scan-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--danger-color);
+        margin-bottom: 10px;
+    }
+    
+    .quick-scan-subtitle {
+        color: var(--text-secondary);
+        font-size: 16px;
+    }
+    
+    .quick-scan-section {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: 1px solid var(--border-color);
+    }
+    
+    .section-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--text-primary);
+    }
+    
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 34px;
+    }
+    
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+    
+    input:checked + .toggle-slider {
+        background-color: var(--warning-color);
+    }
+    
+    input:checked + .toggle-slider:before {
+        transform: translateX(30px);
+    }
+    
+    .status-text {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid var(--warning-color);
+    }
+    
+    .auto-consume-btn {
+        width: 100%;
+        padding: 20px;
+        font-size: 18px;
+        font-weight: 600;
+        border-radius: 16px;
+        border: none;
+        background: linear-gradient(135deg, var(--warning-color), #ff8c00);
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 149, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .auto-consume-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 149, 0, 0.4);
+        background: linear-gradient(135deg, #ff8c00, var(--warning-color));
+    }
+    
+    .auto-consume-btn:active {
+        transform: translateY(0);
+    }
+    
+    .lightning-icon {
+        font-size: 24px;
+    }
+    
+    .camera-section {
+        margin-top: 30px;
+    }
+    
+    .camera-container {
+        position: relative;
+        width: 100%;
+        height: 200px;
+        background: #000;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 15px;
+    }
+    
+    #quick-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .scan-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 150px;
+        height: 150px;
+        border: 2px solid #00ff00;
+        border-radius: 12px;
+        box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.3);
+    }
+    
+    .scan-line {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #00ff00, transparent);
+        animation: scan 2s linear infinite;
+    }
+    
+    @keyframes scan {
+        0% { top: 0; }
+        100% { top: 100%; }
+    }
+    
+    .recent-scans {
+        margin-top: 20px;
+    }
+    
+    .scan-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        border-left: 3px solid var(--success-color);
+    }
+    
+    .scan-item-name {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+    
+    .scan-item-time {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+    
+    .scan-item-quantity {
+        background: var(--success-color);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    /* Modal styling */
+    .modal {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .modal-dialog {
+        max-width: 500px;
+    }
+    
+    .modal-content {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    .modal-header {
+        border-bottom: 1px solid var(--border-color);
+        padding: 20px;
+    }
+    
+    .modal-title {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+    
+    .modal-body {
+        padding: 20px;
+    }
+    
+    .modal-footer {
+        border-top: 1px solid var(--border-color);
+        padding: 20px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+    }
+    
+    .form-control {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(0, 122, 255, 0.25);
+    }
+    
+    .btn-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        opacity: 0.5;
+    }
+    
+    .btn-close:hover {
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quick-scan-container">
+    <div class="quick-scan-header">
+        <h1 class="quick-scan-title"><i class="fas fa-minus-circle"></i> Skanim për Përdorim</h1>
+        <p class="quick-scan-subtitle">Skano barkodën për të regjistruar përdorimin</p>
+    </div>
+    
+    <div class="quick-scan-section">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> <strong>Skano barkodën</strong> - Automatikisht do të minusohet <strong>1 copë</strong>
+        </div>
+    </div>
+    
+    <div class="camera-section">
+        <div class="camera-container">
+            <video id="quick-video" autoplay playsinline></video>
+            <div class="scan-overlay">
+                <div class="scan-line"></div>
+            </div>
+        </div>
+        
+        <div class="d-grid gap-2">
+            <button class="btn btn-primary" onclick="startQuickCamera()">
+                <i class="fas fa-play"></i> Start Kamera
+            </button>
+            <button class="btn btn-danger" onclick="stopQuickCamera()">
+                <i class="fas fa-stop"></i> Stop Kamera
+            </button>
+        </div>
+    </div>
+    
+    <div class="recent-scans">
+        <h3 class="section-title">Skanimet e Fundit</h3>
+        <div id="recent-scans-list">
+            <div class="text-center text-muted">
+                <i class="fas fa-history"></i>
+                <p>Nuk ka skanime të fundit</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/@zxing/library@latest"></script>
+<script>
+    let quickVideo = document.getElementById('quick-video');
+    let quickCodeReader = null;
+    let quickStream = null;
+    let recentScans = [];
+    
+    async function startQuickCamera() {
+        try {
+            if (quickStream) {
+                quickStream.getTracks().forEach(track => track.stop());
+            }
+            
+            const constraints = {
+                video: {
+                    facingMode: 'environment',
+                    width: { ideal: 640 },
+                    height: { ideal: 480 }
+                }
+            };
+            
+            quickStream = await navigator.mediaDevices.getUserMedia(constraints);
+            quickVideo.srcObject = quickStream;
+            
+            if (!quickCodeReader) {
+                quickCodeReader = new ZXing.BrowserMultiFormatReader();
+            }
+            
+            quickCodeReader.decodeFromVideoDevice(undefined, quickVideo, (result, err) => {
+                if (result) {
+                    handleQuickScan(result.text);
+                }
+            });
+            
+        } catch (err) {
+            console.error('Error accessing camera:', err);
+            alert('Gabim gjatë aksesimit të kamerës');
+        }
+    }
+    
+    function stopQuickCamera() {
+        if (quickStream) {
+            quickStream.getTracks().forEach(track => track.stop());
+            quickStream = null;
+            quickVideo.srcObject = null;
+        }
+        
+        if (quickCodeReader) {
+            quickCodeReader.reset();
+        }
+    }
+    
+    function handleQuickScan(barcode) {
+        // Stop scanning temporarily
+        if (quickCodeReader) {
+            quickCodeReader.reset();
+        }
+        
+        // Fetch material info
+        fetch(`/api/materials`)
+            .then(response => response.json())
+            .then(materials => {
+                const material = materials.find(m => m.barcode === barcode);
+                
+                if (material) {
+                    // Auto-deduct 1 piece
+                    quickDeductMaterial(material);
+                } else {
+                    // Material not found - ask to add it
+                    showAddMaterialDialog(barcode);
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching materials:', error);
+            });
+    }
+    
+    function quickDeductMaterial(material) {
+        fetch('/scan', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `barcode=${encodeURIComponent(material.barcode)}&quantity=1`
+        })
+        .then(response => {
+            if (response.redirected) {
+                // If redirected, it means there was an error
+                window.location.href = response.url;
+                return;
+            }
+            return response.text();
+        })
+        .then(data => {
+            // Add to recent scans
+            addToRecentScans(material.name, 1);
+            
+            // Show success feedback
+            showSuccessFeedback(material.name + ' - 1 copë');
+            
+            // Restart scanning
+            setTimeout(() => {
+                if (quickStream) {
+                    startQuickCamera();
+                }
+            }, 1500);
+        })
+        .catch(error => {
+            console.error('Error deducting material:', error);
+            showSuccessFeedback('Gabim: ' + error.message);
+        });
+    }
+    
+    function performQuickScan() {
+        // Manual quick scan button
+        if (quickStream) {
+            // If camera is active, just show message
+            showSuccessFeedback('Kamera aktive - skanoni barkodin');
+        } else {
+            // Start camera if not active
+            startQuickCamera();
+        }
+    }
+    
+    function addToRecentScans(materialName, quantity) {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('sq-AL', { hour: '2-digit', minute: '2-digit' });
+        
+        recentScans.unshift({
+            name: materialName,
+            quantity: quantity,
+            time: timeString
+        });
+        
+        // Keep only last 10 scans
+        if (recentScans.length > 10) {
+            recentScans.pop();
+        }
+        
+        updateRecentScansList();
+    }
+    
+    function updateRecentScansList() {
+        const listContainer = document.getElementById('recent-scans-list');
+        
+        if (recentScans.length === 0) {
+            listContainer.innerHTML = `
+                <div class="text-center text-muted">
+                    <i class="fas fa-history"></i>
+                    <p>Nuk ka skanime të fundit</p>
+                </div>
+            `;
+            return;
+        }
+        
+        listContainer.innerHTML = recentScans.map(scan => `
+            <div class="scan-item">
+                <div>
+                    <div class="scan-item-name">${scan.name}</div>
+                    <div class="scan-item-time">${scan.time}</div>
+                </div>
+                <div class="scan-item-quantity">-${scan.quantity}</div>
+            </div>
+        `).join('');
+    }
+    
+    function showAddMaterialDialog(barcode) {
+        // Create modal dialog
+        const modal = document.createElement('div');
+        modal.className = 'modal fade show';
+        modal.style.cssText = `
+            display: block;
+            background: rgba(0,0,0,0.5);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+        `;
+        
+        modal.innerHTML = `
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-plus"></i> Shto Material të Ri
+                        </h5>
+                        <button type="button" class="btn-close" onclick="closeAddMaterialDialog()"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="quick-add-form">
+                            <div class="mb-3">
+                                <label class="form-label">Barkodi</label>
+                                <input type="text" class="form-control" id="quick-barcode" value="${barcode}" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Emri i Materialit</label>
+                                <input type="text" class="form-control" id="quick-name" placeholder="Vendos emrin" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Sasia Aktuale</label>
+                                        <input type="number" class="form-control" id="quick-quantity" value="0" min="0">
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Sasia Minimale</label>
+                                        <input type="number" class="form-control" id="quick-min-quantity" value="5" min="1">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Njësia</label>
+                                <input type="text" class="form-control" id="quick-unit" value="copë">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Kategoria</label>
+                                <select class="form-control" id="quick-category">
+                                    <option value="Përgjithshme">Përgjithshme</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddMaterialDialog()">Anulo</button>
+                        <button type="button" class="btn btn-primary" onclick="quickAddMaterial()">
+                            <i class="fas fa-save"></i> Shto Material
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        // Load categories
+        loadQuickCategories();
+        
+        // Focus on name input
+        setTimeout(() => {
+            document.getElementById('quick-name').focus();
+        }, 500);
+    }
+    
+    function closeAddMaterialDialog() {
+        const modal = document.querySelector('.modal');
+        if (modal) {
+            modal.remove();
+        }
+        
+        // Restart scanning
+        setTimeout(() => {
+            if (quickStream) {
+                startQuickCamera();
+            }
+        }, 500);
+    }
+    
+    function loadQuickCategories() {
+        fetch('/categories')
+            .then(response => response.text())
+            .then(html => {
+                // This is a simplified approach - in a real app you'd have an API endpoint
+                const select = document.getElementById('quick-category');
+                if (select) {
+                    // Add some default categories
+                    const categories = ['Përgjithshme', 'Materiale Ndërtimi', 'Materiale Elektrike', 'Materiale Sanitare'];
+                    categories.forEach(cat => {
+                        const option = document.createElement('option');
+                        option.value = cat;
+                        option.textContent = cat;
+                        select.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading categories:', error);
+            });
+    }
+    
+    function quickAddMaterial() {
+        const name = document.getElementById('quick-name').value.trim();
+        const barcode = document.getElementById('quick-barcode').value.trim();
+        const quantity = parseInt(document.getElementById('quick-quantity').value) || 0;
+        const minQuantity = parseInt(document.getElementById('quick-min-quantity').value) || 5;
+        const unit = document.getElementById('quick-unit').value.trim() || 'copë';
+        const category = document.getElementById('quick-category').value || 'Përgjithshme';
+        
+        if (!name) {
+            alert('Ju lutemi vendosni emrin e materialit!');
+            return;
+        }
+        
+        // Add material via API
+        fetch('/add_material', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `name=${encodeURIComponent(name)}&barcode=${encodeURIComponent(barcode)}&quantity=${quantity}&min_quantity=${minQuantity}&unit=${encodeURIComponent(unit)}&category=${encodeURIComponent(category)}`
+        })
+        .then(response => response.text())
+        .then(() => {
+            closeAddMaterialDialog();
+            showSuccessFeedback(`Materiali "${name}" u shtua me sukses!`);
+            
+            // Add to recent scans
+            addToRecentScans(name, 0); // 0 because we just added it
+        })
+        .catch(error => {
+            console.error('Error adding material:', error);
+            alert('Gabim gjatë shtimit të materialit');
+        });
+    }
+    
+    function showSuccessFeedback(materialName) {
+        // Create temporary success message
+        const feedback = document.createElement('div');
+        feedback.className = 'alert alert-success';
+        feedback.style.cssText = `
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            min-width: 300px;
+            text-align: center;
+        `;
+        feedback.innerHTML = `
+            <i class="fas fa-check-circle"></i>
+            <strong>U skanua:</strong> ${materialName}
+        `;
+        
+        document.body.appendChild(feedback);
+        
+        setTimeout(() => {
+            feedback.remove();
+        }, 2000);
+    }
+    
+    // Auto-start camera when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        updateStatusText();
+        
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            startQuickCamera();
+        }
+    });
+    
+    // Cleanup when page unloads
+    window.addEventListener('beforeunload', function() {
+        stopQuickCamera();
+    });
+</script>
+{% endblock %}

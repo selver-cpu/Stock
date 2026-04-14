@@ -1,0 +1,41 @@
+[Unit]
+Description=Stock Manager Web Application
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=stockuser
+Group=stockuser
+WorkingDirectory=/opt/stock-manager
+Environment=PATH=/opt/stock-manager/venv/bin
+EnvironmentFile=/opt/stock-manager/.env
+ExecStart=/opt/stock-manager/venv/bin/python app.py --no-ssl
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10
+StartLimitInterval=60
+StartLimitBurst=3
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/stock-manager/data /opt/stock-manager/logs /opt/stock-manager/backups
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=stock-manager
+
+# Resource limits
+LimitNOFILE=65536
+TimeoutStartSec=90
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

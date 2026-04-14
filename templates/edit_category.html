@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Category - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-edit"></i> Edit Category
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="form-group mb-3">
+                        <label for="name" class="form-label">Emri i Kategorisë</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ category.name }}" required>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="description" class="form-label">Përshkrimi</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ category.description or '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <form method="POST" action="{{ url_for('delete_category', category_id=category.id) }}" 
+                                  onsubmit="return confirm('A jeni i sigurt që doni të fshini këtë kategori?')">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Fshi Kategori
+                                </button>
+                            </form>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('categories') }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Anulo
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Ruaj Ndryshimet
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

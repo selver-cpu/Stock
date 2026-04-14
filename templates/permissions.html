@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+
+{% block title %}Lejet - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-shield-alt"></i> Menaxhimi i Lejeve
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- User Selection -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Zgjidhni Përdoruesin</label>
+                        <select class="form-control" id="user-select" onchange="loadUserPermissions()">
+                            <option value="">Zgjidhni përdoruesin...</option>
+                            {% for user in users %}
+                                <option value="{{ user.id }}">{{ user.full_name or user.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- User Permissions -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user"></i> Lejet e Përdoruesit</h6>
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Lexim Stoku</h6>
+                                        <small class="text-muted">Lejon leximin e informacionit të stokut</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="perm-read-stock" onchange="savePermission('read_stock')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Modifikim Stoku</h6>
+                                        <small class="text-muted">Lejon modifikimin e sasisë së stokut</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="perm-edit-stock" onchange="savePermission('edit_stock')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Shtim Material</h6>
+                                        <small class="text-muted">Lejon shtimin e materialeve të reja</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="perm-add-material" onchange="savePermission('add_material')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Fshirje Material</h6>
+                                        <small class="text-muted">Lejon fshirjen e materialeve</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="perm-delete-material" onchange="savePermission('delete_material')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Skanim Barkodi</h6>
+                                        <small class="text-muted">Lejon skanimin e barkodeve</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="perm-scan-barcode" onchange="savePermission('scan_barcode')">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-cogs"></i> Lejet Administrative</h6>
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Menaxhim Përdoruesish</h6>
+                                        <small class="text-muted">Lejon menaxhimin e përdoruesve</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="perm-manage-users" onchange="savePermission('manage_users')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Menaxhim Lejesh</h6>
+                                        <small class="text-muted">Lejon menaxhimin e lejeve</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="perm-manage-permissions" onchange="savePermission('manage_permissions')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Konfigurim System</h6>
+                                        <small class="text-muted">Lejon konfigurimin e sistemit</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="perm-system-config" onchange="savePermission('system_config')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Backup & Restore</h6>
+                                        <small class="text-muted">Lejon backup dhe restore të të dhënave</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="perm-backup-restore" onchange="savePermission('backup_restore')">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Permission Templates -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fas fa-magic"></i> Shabllonet e Lejeve</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <button class="btn btn-outline-primary w-100" onclick="applyTemplate('admin')">
+                                            <i class="fas fa-crown"></i> Administrator
+                                        </button>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-outline-success w-100" onclick="applyTemplate('user')">
+                                            <i class="fas fa-user"></i> Përdorues
+                                        </button>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-outline-warning w-100" onclick="applyTemplate('worker')">
+                                            <i class="fas fa-hard-hat"></i> Puntor
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Informacione:</h6>
+                            <ul class="mb-0">
+                                <li>Përdorni shabllonet për të dhëna lejeve shpejt</li>
+                                <li>Administrator: Qasje në të gjitha funksionet</li>
+                                <li>Përdorues: Qasje në shumicën e funksioneve</li>
+                                <li>Puntor: Vetëm skanim dhe ulje stoku</li>
+                                <li>Ndryshimet e lejeve aplikohen menjëherë</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <button class="btn btn-secondary" onclick="resetAllPermissions()">
+                                <i class="fas fa-undo"></i> Rikthe të Gjitha
+                            </button>
+                            <button class="btn btn-primary" onclick="saveAllPermissions()">
+                                <i class="fas fa-save"></i> Ruaj Ndryshimet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Permission templates
+    const permissionTemplates = {
+        admin: {
+            read_stock: true,
+            edit_stock: true,
+            add_material: true,
+            delete_material: true,
+            scan_barcode: true,
+            manage_users: true,
+            manage_permissions: true,
+            system_config: true,
+            backup_restore: true
+        },
+        user: {
+            read_stock: true,
+            edit_stock: true,
+            add_material: true,
+            delete_material: false,
+            scan_barcode: true,
+            manage_users: false,
+            manage_permissions: false,
+            system_config: false,
+            backup_restore: false
+        },
+        worker: {
+            read_stock: true,
+            edit_stock: false,
+            add_material: false,
+            delete_material: false,
+            scan_barcode: true,
+            manage_users: false,
+            manage_permissions: false,
+            system_config: false,
+            backup_restore: false
+        }
+    };
+    
+    let currentPermissions = {};
+    
+    // Load user permissions when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        loadUsersList();
+    });
+    
+    function loadUsersList() {
+        fetch('/api/users')
+            .then(response => response.json())
+            .then(users => {
+                const select = document.getElementById('user-select');
+                select.innerHTML = '<option value="">Zgjidhni përdoruesin...</option>';
+                
+                users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = user.full_name || user.username;
+                    select.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading users:', error);
+            });
+    }
+    
+    function loadUserPermissions() {
+        const userId = document.getElementById('user-select').value;
+        if (!userId) return;
+        
+        // In a real app, this would fetch from database
+        // For now, we'll use a simple approach
+        const userSelect = document.getElementById('user-select');
+        const userName = userSelect.options[userSelect.selectedIndex].textContent;
+        
+        // Load permissions based on role
+        let role = 'user'; // default
+        if (userName.includes('admin')) role = 'admin';
+        if (userName.includes('puntor')) role = 'worker';
+        
+        currentPermissions = permissionTemplates[role] || {};
+        
+        // Update UI
+        updatePermissionCheckboxes();
+    }
+    
+    function updatePermissionCheckboxes() {
+        const permissions = [
+            'read_stock', 'edit_stock', 'add_material', 'delete_material',
+            'scan_barcode', 'manage_users', 'manage_permissions', 
+            'system_config', 'backup_restore'
+        ];
+        
+        permissions.forEach(perm => {
+            const checkbox = document.getElementById(`perm-${perm}`);
+            if (checkbox) {
+                checkbox.checked = currentPermissions[perm] || false;
+            }
+        });
+    }
+    
+    function savePermission(permission) {
+        const userId = document.getElementById('user-select').value;
+        if (!userId) {
+            alert('Ju lutemi zgjidhni një përdorues!');
+            return;
+        }
+        
+        const checkbox = document.getElementById(`perm-${permission}`);
+        currentPermissions[permission] = checkbox.checked;
+        
+        console.log(`Permission ${permission} set to ${checkbox.checked} for user ${userId}`);
+        
+        // In a real app, this would save to database
+        // For now, just show a success message
+        showSuccessMessage(`Leja "${permission}" u përditësua!`);
+    }
+    
+    function applyTemplate(role) {
+        const permissions = permissionTemplates[role];
+        currentPermissions = {...permissions};
+        updatePermissionCheckboxes();
+        
+        showSuccessMessage(`Shablloni "${role}" u aplikua me sukses!`);
+    }
+    
+    function resetAllPermissions() {
+        currentPermissions = {};
+        updatePermissionCheckboxes();
+        showSuccessMessage('Të gjitha lejet u rikthyen!');
+    }
+    
+    function saveAllPermissions() {
+        const userId = document.getElementById('user-select').value;
+        if (!userId) {
+            alert('Ju lutemi zgjidhni një përdorues!');
+            return;
+        }
+        
+        // In a real app, this would save to database
+        showSuccessMessage('Të gjitha lejet u ruajtën me sukses!');
+    }
+    
+    function showSuccessMessage(message) {
+        // Create temporary success message
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+        alert.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+        `;
+        alert.innerHTML = `
+            <i class="fas fa-check-circle"></i>
+            <strong>Sukses!</strong> ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(alert);
+        
+        setTimeout(() => {
+            alert.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

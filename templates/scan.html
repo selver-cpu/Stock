@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Skano Material - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-keyboard"></i> Skano Manual
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="form-group mb-3">
+                        <label for="barcode" class="form-label">Barkodi</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text">
+                                <i class="fas fa-barcode"></i>
+                            </span>
+                            <input type="text" class="form-control" id="barcode" name="barcode" 
+                                   placeholder="Vendos barkodin" required autofocus>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="quantity" class="form-label">Sasia e Përdorur</label>
+                        <div class="input-group input-group-lg">
+                            <button class="btn btn-outline-secondary" type="button" onclick="adjustQuantity(-1)">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <input type="number" class="form-control text-center" id="quantity" name="quantity" 
+                                   value="1" min="1" max="1000">
+                            <button class="btn btn-outline-secondary" type="button" onclick="adjustQuantity(1)">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check"></i> Regjistro Përdorimin
+                        </button>
+                        <a href="{{ url_for('scan_camera') }}" class="btn btn-success btn-lg">
+                            <i class="fas fa-camera"></i> Përdor Kamerën
+                        </a>
+                    </div>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle"></i> 
+                        Vendos barkodin manualisht ose përdorni kamerën për skanim automatik
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Materialet e Fundit</h5>
+            </div>
+            <div class="card-body">
+                <div id="recent-materials">
+                    <p class="text-muted text-center">Duke ngarkuar materialet...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-focus on barcode input
+document.addEventListener('DOMContentLoaded', function() {
+    const barcodeInput = document.getElementById('barcode');
+    barcodeInput.focus();
+    
+    // Submit on Enter
+    barcodeInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.querySelector('form').submit();
+        }
+    });
+    
+    // Load recent materials
+    loadRecentMaterials();
+});
+
+function loadRecentMaterials() {
+    fetch('/api/materials')
+        .then(response => response.json())
+        .then(materials => {
+            const container = document.getElementById('recent-materials');
+            if (materials.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">Nuk ka materiale të regjistruara</p>';
+                return;
+            }
+            
+            const html = materials.slice(0, 10).map(material => `
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${material.name}</h6>
+                            <small class="text-muted">
+                                Barkod: ${material.barcode} | Stok: ${material.quantity} ${material.unit}
+                            </small>
+                        </div>
+                        <span class="badge ${material.quantity <= 0 ? 'bg-danger' : material.quantity < material.min_quantity ? 'bg-warning' : 'bg-success'}">
+                            ${material.quantity <= 0 ? 'Mbaruar' : material.quantity < material.min_quantity ? 'I Ulët' : 'OK'}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = html;
+        })
+        .catch(error => {
+            console.error('Error loading materials:', error);
+            document.getElementById('recent-materials').innerHTML = 
+                '<p class="text-danger text-center">Gabim gjatë ngarkimit të materialeve</p>';
+        });
+}
+</script>
+{% endblock %}

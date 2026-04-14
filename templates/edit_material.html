@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Material - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-edit"></i> Edit Material
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="name" class="form-label">Emri i Materialit</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       value="{{ material.name }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="barcode" class="form-label">Barkodi</label>
+                                <input type="text" class="form-control" id="barcode" name="barcode" 
+                                       value="{{ material.barcode }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="quantity" class="form-label">Sasia Aktuale</label>
+                                <input type="number" class="form-control" id="quantity" name="quantity" 
+                                       value="{{ material.quantity }}" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="min_quantity" class="form-label">Sasia Minimale</label>
+                                <input type="number" class="form-control" id="min_quantity" name="min_quantity" 
+                                       value="{{ material.min_quantity }}" min="1" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="unit" class="form-label">Njësia</label>
+                                <input type="text" class="form-control" id="unit" name="unit" 
+                                       value="{{ material.unit }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="category" class="form-label">Kategoria</label>
+                        <select class="form-control" id="category" name="category" required>
+                            {% for category in categories %}
+                                <option value="{{ category.name }}" 
+                                        {% if category.name == material.category %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <form method="POST" action="{{ url_for('delete_material', material_id=material.id) }}" 
+                                  onsubmit="return confirm('A jeni i sigurt që doni të fshini këtë material?')">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Fshi Material
+                                </button>
+                            </form>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Anulo
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Ruaj Ndryshimet
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

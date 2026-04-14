@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Shto Material - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-plus"></i> Shto Material
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="name" class="form-label">Emri i Materialit</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="barcode" class="form-label">Barkodi</label>
+                                <div class="input-group mb-2">
+                                    <input type="text" class="form-control" id="barcode" name="barcode" required>
+                                    <button type="button" class="btn btn-outline-primary" onclick="startBarcodeScan()" title="Skano barkod me kamerë">
+                                        <i class="fas fa-camera"></i>
+                                    </button>
+                                </div>
+                                <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="generateBarcode()">
+                                    <i class="fas fa-barcode"></i> Gjenero Barkod Automatik
+                                </button>
+                                <small class="form-text text-muted">Përdoreni për produkte pa barkod</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="quantity" class="form-label">Sasia Aktuale</label>
+                                <input type="number" class="form-control" id="quantity" name="quantity" 
+                                       value="0" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="min_quantity" class="form-label">Sasia Minimale</label>
+                                <input type="number" class="form-control" id="min_quantity" name="min_quantity" 
+                                       value="5" min="1" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="unit" class="form-label">Njësia</label>
+                                <input type="text" class="form-control" id="unit" name="unit" 
+                                       value="copë" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="category" class="form-label">Kategoria</label>
+                        <select class="form-control" id="category" name="category" required>
+                            {% for category in categories %}
+                                <option value="{{ category.name }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Anulo
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Ruaj Material
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Barcode Scan Modal -->
+<div class="modal" id="barcodeModal" tabindex="-1" style="display: none;">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-camera"></i> Skano Barkod</h5>
+                <button type="button" class="btn-close" onclick="closeBarcodeModal()"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="scanner-container" style="position: relative; width: 100%; max-width: 400px; margin: 0 auto;">
+                    <video id="barcode-video" style="width: 100%; border-radius: 8px;" autoplay playsinline muted webkit-playsinline></video>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+                                width: 200px; height: 100px; border: 3px solid #00ff00; border-radius: 8px;
+                                box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+                                pointer-events: none;"></div>
+                </div>
+                <p class="mt-3 text-muted"><i class="fas fa-info-circle"></i> Vendosni barkodin brenda kutisë jeshile</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeBarcodeModal()">
+                    <i class="fas fa-times"></i> Mbyll
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/@zxing/library@latest"></script>
+<script>
+    let barcodeReader = null;
+    let barcodeStream = null;
+    
+    function generateBarcode() {
+        // Generate a unique barcode: TIMESTAMP + RANDOM
+        const timestamp = Date.now().toString(36).toUpperCase();
+        const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+        const barcode = 'STK' + timestamp + random;
+        
+        document.getElementById('barcode').value = barcode;
+        
+        // Show feedback
+        const feedback = document.createElement('div');
+        feedback.className = 'alert alert-success mt-2';
+        feedback.innerHTML = '<i class="fas fa-check"></i> Barkodi u gjenerua: <strong>' + barcode + '</strong>';
+        
+        const formGroup = document.getElementById('barcode').closest('.form-group');
+        formGroup.appendChild(feedback);
+        
+        setTimeout(() => {
+            feedback.remove();
+        }, 3000);
+    }
+    
+    async function startBarcodeScan() {
+        document.getElementById('barcodeModal').style.display = 'block';
+        
+        try {
+            const constraints = {
+                video: {
+                    facingMode: 'environment',
+                    width: { ideal: 640 },
+                    height: { ideal: 480 }
+                }
+            };
+            
+            barcodeStream = await navigator.mediaDevices.getUserMedia(constraints);
+            document.getElementById('barcode-video').srcObject = barcodeStream;
+            
+            if (!barcodeReader) {
+                barcodeReader = new ZXing.BrowserMultiFormatReader();
+            }
+            
+            barcodeReader.decodeFromVideoDevice(undefined, 'barcode-video', (result, err) => {
+                if (result) {
+                    document.getElementById('barcode').value = result.text;
+                    closeBarcodeModal();
+                    // Focus on name field after scan
+                    document.getElementById('name').focus();
+                }
+            });
+            
+        } catch (err) {
+            console.error('Error accessing camera:', err);
+            alert('Gabim gjatë aksesimit të kamerës. Përdorni futjen manuale.');
+            closeBarcodeModal();
+        }
+    }
+    
+    function closeBarcodeModal() {
+        document.getElementById('barcodeModal').style.display = 'none';
+        
+        if (barcodeStream) {
+            barcodeStream.getTracks().forEach(track => track.stop());
+            barcodeStream = null;
+        }
+        
+        if (barcodeReader) {
+            barcodeReader.reset();
+        }
+    }
+    
+    // Close modal when clicking outside
+    document.getElementById('barcodeModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeBarcodeModal();
+        }
+    });
+</script>
+
+<style>
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1050;
+        display: none;
+    }
+    .modal-dialog {
+        margin: 50px auto;
+        max-width: 500px;
+    }
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+        padding: 15px 20px;
+        border-bottom: 1px solid #e5e5e7;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .modal-body {
+        padding: 20px;
+    }
+    .modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #e5e5e7;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    .btn-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #666;
+    }
+</style>
+{% endblock %}

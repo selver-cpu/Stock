@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Cilësimet - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-database"></i> Cilësimet e Database
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <button class="btn btn-primary" onclick="backupDatabase()">
+                        <i class="fas fa-download"></i> Krijo Backup
+                    </button>
+                    <button class="btn btn-success" onclick="restoreDatabase()">
+                        <i class="fas fa-upload"></i> Rikthe Backup
+                    </button>
+                    <button class="btn btn-warning" onclick="exportData()">
+                        <i class="fas fa-file-export"></i> Eksporto Të Dhënat
+                    </button>
+                    <button class="btn btn-info" onclick="importData()">
+                        <i class="fas fa-file-import"></i> Importo Të Dhëna
+                    </button>
+                </div>
+                
+                <div class="mt-4">
+                    <h6><i class="fas fa-info-circle"></i> Informacione Database:</h6>
+                    <ul class="small">
+                        <li>Database: SQLite</li>
+                        <li>Vendndodhja: stock.db</li>
+                        <li>Përmasa: {{ db_size|default('N/A') }}</li>
+                        <li>Data e fundit backup: {{ last_backup|default('Nuk ka backup') }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cog"></i> Cilësimet e Përgjithshme
+                </h5>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="form-group mb-3">
+                        <label for="company_name" class="form-label">Emri i Kompanisë</label>
+                        <input type="text" class="form-control" id="company_name" value="Puntori Im">
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="low_stock_threshold" class="form-label">Pragu i Stokut të Ulët</label>
+                        <input type="number" class="form-control" id="low_stock_threshold" value="5" min="1">
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="currency" class="form-label">Valuta</label>
+                        <select class="form-control" id="currency">
+                            <option value="ALL">ALL (Lekë)</option>
+                            <option value="EUR">EUR (Euro)</option>
+                            <option value="USD">USD (Dollar)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="language" class="form-label">Gjuha</label>
+                        <select class="form-control" id="language">
+                            <option value="sq">Shqip</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="email_notifications" checked>
+                            <label class="form-check-label" for="email_notifications">
+                                Njoftime Email për stok të ulët
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="auto_backup" checked>
+                            <label class="form-check-label" for="auto_backup">
+                                Backup automatik çdo ditë
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Ruaj Cilësimet
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line"></i> Statistikat e Sistemit
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-primary">{{ total_materials|default(0) }}</h4>
+                            <p class="text-muted">Materialet totale</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-warning">{{ low_stock_count|default(0) }}</h4>
+                            <p class="text-muted">Stok i ulët</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-danger">{{ out_stock_count|default(0) }}</h4>
+                            <p class="text-muted">Mbaruar</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-info">{{ total_users|default(0) }}</h4>
+                            <p class="text-muted">Përdoruesit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function backupDatabase() {
+    if (confirm('A jeni i sigurt që doni të krijoni backup?')) {
+        alert('Backup-i po krijohet... (Ky funksion do të implementohet plotësisht)');
+    }
+}
+
+function restoreDatabase() {
+    if (confirm('A jeni i sigurt që doni të riktheni backup? Kjo do të mbishkruajë të dhënat aktuale!')) {
+        alert('Restore-i po bëhet... (Ky funksion do të implementohet plotësisht)');
+    }
+}
+
+function exportData() {
+    alert('Duke eksportuar të dhënat... (Ky funksion do të implementohet plotësisht)');
+}
+
+function importData() {
+    if (confirm('A jeni i sigurt që doni të importoni të dhëna? Kjo mund të mbishkruajë të dhënat ekzistuese!')) {
+        alert('Duke importuar të dhënat... (Ky funksion do të implementohet plotësisht)');
+    }
+}
+</script>
+{% endblock %}

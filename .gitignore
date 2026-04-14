@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Environment Variables
+.env
+
+# SSL Certificates
+*.crt
+*.key
+*.pem
+
+# Backup files
+backups/
+*.backup
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.deb
+
+# Generated files
+porosi_*.txt
+backup_*.db
+app_*.tar.gz
+config_*.tar.gz
+stock_*.db
+
+# Node modules (if any)
+node_modules/
+
+# Docker
+.dockerignore
+
+# Cloudflare
+cloudflared*
+
+# Test files
+test_*
+*_test.py

@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+
+{% block title %}Raporte - Stock Manager{% endblock %}
+
+{% block extra_head %}
+<!-- Add jsPDF library for PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar"></i> Raporte të Disponueshme
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <button class="btn btn-primary btn-lg" onclick="generateStockReport()">
+                        <i class="fas fa-box"></i> Raport Stoku
+                    </button>
+                    <button class="btn btn-success btn-lg" onclick="generateUsageReport()">
+                        <i class="fas fa-chart-line"></i> Raport Përdorimi
+                    </button>
+                    <button class="btn btn-warning btn-lg" onclick="generateCategoryReport()">
+                        <i class="fas fa-folder"></i> Raport Kategorish
+                    </button>
+                    <button class="btn btn-info btn-lg" onclick="generateLowStockReport()">
+                        <i class="fas fa-exclamation-triangle"></i> Raport Stoku të Ulët
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Informacione Raporti
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb"></i> Këshilla:</h6>
+                    <ul class="mb-0">
+                        <li>Raporti i stokut tregon të gjitha materialet dhe sasinë aktuale</li>
+                        <li>Raporti i përdorimit tregon historikun e përdorimit të materialeve</li>
+                        <li>Raporti i kategorish grupon materialet sipas kategorive</li>
+                        <li>Raporti i stokut të ulët tregon vetëm materialet që kanë nevojë porosie</li>
+                    </ul>
+                </div>
+                
+                <div class="mt-3">
+                    <h6><i class="fas fa-file-export"></i> Formate të Eksportimit:</h6>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="exportFormat" id="pdf" value="pdf" checked>
+                        <label class="form-check-label" for="pdf">
+                            PDF
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="exportFormat" id="excel" value="excel">
+                        <label class="form-check-label" for="excel">
+                            Excel (CSV)
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="exportFormat" id="print" value="print">
+                        <label class="form-check-label" for="print">
+                        Print
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock"></i> Raportet e Fundit
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">Raport Stoku</h6>
+                                <small class="text-muted">Gjeneruar më 10/04/2026</small>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download"></i> Shkarko
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">Raport Përdorimi</h6>
+                                <small class="text-muted">Gjeneruar më 09/04/2026</small>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download"></i> Shkarko
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function generateStockReport() {
+    const format = document.querySelector('input[name="exportFormat"]:checked').value;
+    
+    fetch('/api/reports/stock')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Gabim: ' + data.error);
+                return;
+            }
+            
+            let content = generateStockReportContent(data);
+            downloadReport(content, 'raport_stoku', format);
+            updateRecentReports('Raport Stoku', format);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gabim gjatë gjenerimit të raportit');
+        });
+}
+
+function generateUsageReport() {
+    const format = document.querySelector('input[name="exportFormat"]:checked').value;
+    
+    fetch('/api/reports/usage')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Gabim: ' + data.error);
+                return;
+            }
+            
+            let content = generateUsageReportContent(data);
+            downloadReport(content, 'raport_perdorimit', format);
+            updateRecentReports('Raport Përdorimi', format);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gabim gjatë gjenerimit të raportit');
+        });
+}
+
+function generateCategoryReport() {
+    const format = document.querySelector('input[name="exportFormat"]:checked').value;
+    
+    fetch('/api/reports/categories')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Gabim: ' + data.error);
+                return;
+            }
+            
+            let content = generateCategoryReportContent(data);
+            downloadReport(content, 'raport_kategorive', format);
+            updateRecentReports('Raport Kategorish', format);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gabim gjatë gjenerimit të raportit');
+        });
+}
+
+function generateLowStockReport() {
+    const format = document.querySelector('input[name="exportFormat"]:checked').value;
+    
+    fetch('/api/reports/low_stock')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Gabim: ' + data.error);
+                return;
+            }
+            
+            let content = generateLowStockReportContent(data);
+            downloadReport(content, 'raport_stok_ulet', format);
+            updateRecentReports('Raport Stok të Ulët', format);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gabim gjatë gjenerimit të raportit');
+        });
+}
+
+function generateStockReportContent(data) {
+    let content = `RAPORT I STOKUT\n`;
+    content += `Gjeneruar më: ${data.generated_at}\n`;
+    content += `Total materialet: ${data.total_materials}\n\n`;
+    content += `Emri\tBarkodi\tSasia\tMin\tNjësia\tKategoria\tPërditësuar\n`;
+    content += `${'='.repeat(100)}\n`;
+    
+    data.materials.forEach(material => {
+        const status = material.quantity >= material.min_quantity ? 'OK' : 
+                       material.quantity > 0 ? 'I ULËT' : 'MBARUAR';
+        content += `${material.name}\t${material.barcode}\t${material.quantity}\t`;
+        content += `${material.min_quantity}\t${material.unit}\t${material.category}\t`;
+        content += `${material.last_updated}\t${status}\n`;
+    });
+    
+    return content;
+}
+
+function generateUsageReportContent(data) {
+    let content = `RAPORT I PËRDORIMIT\n`;
+    content += `Gjeneruar më: ${data.generated_at}\n`;
+    content += `Total përdorimet: ${data.total_usage}\n\n`;
+    content += `Timestamp\tMateriali\tBarkodi\tSasia\tPërdoruesi\n`;
+    content += `${'='.repeat(80)}\n`;
+    
+    data.usage.forEach(usage => {
+        content += `${usage.timestamp}\t${usage.name}\t${usage.barcode}\t`;
+        content += `${usage.quantity_used}\t${usage.username}\n`;
+    });
+    
+    return content;
+}
+
+function generateCategoryReportContent(data) {
+    let content = `RAPORT I KATEGORIVE\n`;
+    content += `Gjeneruar më: ${data.generated_at}\n`;
+    content += `Total kategoritë: ${data.total_categories}\n\n`;
+    content += `Kategoria\tNumri i materialeve\tSasia totale\n`;
+    content += `${'='.repeat(50)}\n`;
+    
+    data.categories.forEach(category => {
+        content += `${category.category}\t${category.material_count}\t${category.total_quantity}\n`;
+    });
+    
+    return content;
+}
+
+function generateLowStockReportContent(data) {
+    let content = `RAPORT I STOKUT TË ULËT\n`;
+    content += `Gjeneruar më: ${data.generated_at}\n`;
+    content += `Total materiale me stok të ulët: ${data.total_low_stock}\n\n`;
+    content += `Emri\tBarkodi\tSasia\tMin\t nevojshme\tNjësia\tKategoria\n`;
+    content += `${'='.repeat(80)}\n`;
+    
+    data.low_stock.forEach(item => {
+        content += `${item.name}\t${item.barcode}\t${item.quantity}\t`;
+        content += `${item.min_quantity}\t${item.needed}\t${item.unit}\t${item.category}\n`;
+    });
+    
+    return content;
+}
+
+function downloadReport(content, filename, format) {
+    if (format === 'print') {
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`<pre>${content}</pre>`);
+        printWindow.document.close();
+        printWindow.print();
+        return;
+    }
+    
+    if (format === 'pdf') {
+        downloadPDF(content, filename);
+        return;
+    }
+    
+    if (format === 'excel') {
+        downloadCSV(content, filename);
+        return;
+    }
+    
+    // Default TXT
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${filename}_${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+
+function downloadCSV(content, filename) {
+    // Convert tab-separated content to CSV
+    const lines = content.split('\n');
+    const csvLines = lines.map(line => {
+        // Escape quotes and wrap in quotes if needed
+        return line.split('\t').map(cell => {
+            if (cell.includes(',') || cell.includes('"') || cell.includes('\n')) {
+                return '"' + cell.replace(/"/g, '""') + '"';
+            }
+            return cell;
+        }).join(',');
+    });
+    
+    const csvContent = csvLines.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+
+function downloadPDF(content, filename) {
+    // Create a new window for PDF generation
+    const printWindow = window.open('', '_blank');
+    
+    // Create HTML content for printing
+    const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>${filename}</title>
+            <style>
+                body { 
+                    font-family: Arial, sans-serif; 
+                    font-size: 12px; 
+                    margin: 20px;
+                    line-height: 1.4;
+                }
+                pre { 
+                    white-space: pre-wrap; 
+                    word-wrap: break-word;
+                    font-family: monospace;
+                    font-size: 10px;
+                }
+                .header {
+                    font-size: 16px;
+                    font-weight: bold;
+                    margin-bottom: 20px;
+                    text-align: center;
+                }
+                .footer {
+                    position: fixed;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    text-align: center;
+                    font-size: 10px;
+                    color: #666;
+                }
+                @media print {
+                    .footer { position: fixed; bottom: 0; }
+                    body { margin: 10px; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="header">RAPORT - ${filename}</div>
+            <pre>${content}</pre>
+            <div class="footer">Gjeneruar më ${new Date().toLocaleString('sq-AL')}</div>
+        </body>
+        </html>
+    `;
+    
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+    
+    // Wait for content to load, then print
+    printWindow.onload = function() {
+        setTimeout(() => {
+            printWindow.print();
+            printWindow.close();
+        }, 500);
+    };
+}
+
+function updateRecentReports(reportType, format) {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('sq-AL');
+    
+    // Update the recent reports section
+    const recentReports = document.querySelector('.list-group');
+    if (recentReports) {
+        const newReport = document.createElement('div');
+        newReport.className = 'list-group-item';
+        newReport.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">${reportType}</h6>
+                    <small class="text-muted">Gjeneruar më ${dateStr}</small>
+                </div>
+                <div>
+                    <button class="btn btn-sm btn-outline-primary" onclick="alert('Raporti u shkarkua')">
+                        <i class="fas fa-download"></i> Shkarko
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        // Add to top
+        recentReports.insertBefore(newReport, recentReports.firstChild);
+        
+        // Keep only last 3 reports
+        while (recentReports.children.length > 3) {
+            recentReports.removeChild(recentReports.lastChild);
+        }
+    }
+}
+</script>
+{% endblock %}
